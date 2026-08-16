@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drums Click</title>
+    <style>
+        :root {
+            --bg-color: #1a1a24;
+            --panel-bg: #252538;
+            --accent-color: #ff4757;
+            --text-color: #ffffff;
+            --text-muted: #a4b0be;
+            --gold-color: #eccc68;
+            --metal-rim: #ced6e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fff 30%, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        /* GUI Control Panel & Language settings */
+        .controls-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            background: var(--panel-bg);
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            max-width: 1000px;
+            width: 100%;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        select, input[type="range"] {
+            background: #151522;
+            color: var(--text-color);
+            border: 1px solid #3d3d5c;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        select:hover, select:focus {
+            border-color: var(--accent-color);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 6px;
+            background: #151522;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+        }
+
+        /* Toggle switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #151522;
+            transition: .4s;
+            border-radius: 24px;
+            border: 1px solid #3d3d5c;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Drum Kit Layout */
+        .drum-kit {
+            position: relative;
+            width: 900px;
+            height: 500px;
+            margin: 0 auto;
+            background: radial-gradient(circle at 50% 80%, rgba(37, 37, 56, 0.4) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .drum-element {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            transition: transform 0.05s ease;
+        }
+
+        .drum-element:active, .drum-element.active {
+            transform: scale(0.94) !important;
+        }
+
+        /* Cymbal styling */
+        .cymbal {
+            background: radial-gradient(circle, #ffe066 0%, #d4af37 40%, #aa8010 80%, #614600 100%);
+            border: 3px solid #ffd700;
+            color: #222;
+            text-shadow: 0 1px 1px rgba(255,255,255,0.4);
+        }
+        
+        .cymbal .label { color: #333; }
+        .cymbal .key { background: rgba(0,0,0,0.15); color: #000; border-color: rgba(0,0,0,0.3); }
+
+        .cymbal.wobble {
+            animation: cymbalWobble 0.6s ease-out;
+        }
+
+        @keyframes cymbalWobble {
+            0% { transform: rotate(0deg) scale(0.95); }
+            15% { transform: rotate(4deg) scale(1.02); }
+            30% { transform: rotate(-3deg) scale(0.99); }
+            45% { transform: rotate(2deg) scale(1.01); }
+            60% { transform: rotate(-1deg) scale(1.0); }
+            100% { transform: rotate(0deg) scale(1.0); }
+        }
+
+        /* Drum Membrane styling */
+        .drum {
+            background: radial-gradient(circle, #ffffff 0%, #f1f2f6 65%, #c8d6e5 90%, #718093 100%);
+            border: 12px solid var(--metal-rim);
+            color: #2f3542;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.2), 0 15px 35px rgba(0,0,0,0.6);
+        }
+
+        .drum .label { color: #2f3542; }
+        .drum .key { background: rgba(0,0,0,0.08); color: #2f3542; border-color: rgba(0,0,0,0.2); }
+
+        /* Custom Drum Positions & Sizes */
+        #crash { width: 190px; height: 190px; top: 10px; left: 60px; z-index: 5; }
+        #ride  { width: 220px; height: 220px; top: 0px; right: 50px; z-index: 5; }
+        #hihat { width: 150px; height: 150px; top: 120px; left: 10px; z-index: 6; }
+        
+        #tom1  { width: 150px; height: 150px; top: 90px; left: 280px; }
+        #tom2  { width: 160px; height: 160px; top: 80px; left: 460px; }
+        #snare { width: 180px; height: 180px; top: 230px; left: 150px; }
+        #floor { width: 210px; height: 210px; top: 230px; right: 110px; }
+
+        #kick  { 
+            width: 250px; height: 250px; 
+            bottom: -20px; left: 325px; 
+            background: radial-gradient(circle, #1e272e 0%, #2f3542 70%, #000 100%);
+            border: 14px solid #57606f;
+            color: #fff;
+            z-index: 2;
+        }
+        #kick .label { color: #fff; }
+        #kick .key { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.3); }
+
+        /* Hardware / Pedals elements visual representation */
+        .pedal-container {
+            position: absolute;
+            bottom: 0px;
+            display: flex;
+            gap: 150px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .pedal {
+            width: 45px;
+            height: 90px;
+            background: linear-gradient(to bottom, #57606f, #2f3542);
+            border: 3px solid #718093;
+            border-radius: 5px;
+            transform-origin: bottom center;
+            transition: transform 0.05s;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+        }
+
+        .pedal.pressed {
+            transform: scaleY(0.7) rotateX(20deg);
+            background: linear-gradient(to bottom, #718093, #57606f);
+        }
+
+        #pedal-hihat { left: 80px; bottom: -30px; position: absolute;}
+        #pedal-kick { left: 430px; bottom: -30px; position: absolute;}
+
+        /* Labels styling inside instruments */
+        .instrument-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+
+        .key {
+            margin-top: 5px;
+            font-size: 0.8rem;
+            padding: 2px 7px;
+            border-radius: 4px;
+            border: 1px solid;
+            font-family: monospace;
+        }
+
+        /* Responsive scaling for smaller viewports */
+        @media (max-width: 960px) {
+            .drum-kit {
+                transform: scale(0.8);
+                transform-origin: top center;
+                height: 420px;
+            }
+        }
+        @media (max-width: 768px) {
+            .drum-kit {
+                transform: scale(0.6);
+                transform-origin: top center;
+                height: 320px;
+            }
+            h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Drums Click</h1>
+    </header>
+
+    <div class="controls-container">
+        <!-- Zestaw Brzmień / Drum Kit Selection -->
+        <div class="control-group">
+            <label id="lbl-kit" for="kit-select">Zestaw:</label>
+            <select id="kit-select">
+                <option value="acoustic" selected>Acoustic</option>
+                <option value="electronic">Electronic (808)</option>
+                <option value="jazz">Jazz Studio</option>
+            </select>
+        </div>
+
+        <!-- Głośność / Volume Control -->
+        <div class="control-group">
+            <label id="lbl-vol" for="volume-slider">Głośność:</label>
+            <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.7">
+        </div>
+
+        <!-- Pogłos / Reverb Effect Toggle -->
+        <div class="control-group">
+            <label id="lbl-reverb" for="reverb-toggle">Reverb:</label>
+            <label class="switch">
+                <input type="checkbox" id="reverb-toggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <!-- Wybór Języka / Language Selection Settings -->
+        <div class="control-group">
+            <label id="lbl-lang" for="lang-select">Język / Language:</label>
+            <select id="lang-select">
+                <option value="pl">Polski</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
+                <option value="it">Italiano</option>
+                <option value="pt">Português</option>
+                <option value="ru">Русский</option>
+                <option value="zh">中文</option>
+                <option value="ja">日本語</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="drum-kit">
+        <!-- Talerze -->
+        <div class="drum-element cymbal" id="crash" data-key="KeyQ">
+            <div class="instrument-text"><span class="label" id="inst-crash">Crash</span><span class="key">Q</span></div>
+        </div>
+        <div class="drum-element cymbal" id="hihat" data-key="KeyW">
+            <div class="instrument-text"><span class="label" id="inst-hihat">Hi-Hat</span><span class="key">W</span></div>
+        </div>
+        <div class="drum-element cymbal" id="ride" data-key="KeyP">
+            <div class="instrument-text"><span class="label" id="inst-ride">Ride</span><span class="key">P</span></div>
+        </div>
+
+        <!-- Bębny -->
+        <div class="drum-element drum" id="tom1" data-key="KeyE">
+            <div class="instrument-text"><span class="label" id="inst-tom1">Tom 1</span><span class="key">E</span></div>
+        </div>
+        <div class="drum-element drum" id="tom2" data-key="KeyR">
+            <div class="instrument-text"><span class="label" id="inst-tom2">Tom 2</span><span class="key">R</span></div>
+        </div>
+        <div class="drum-element drum" id="snare" data-key="KeyA">
+            <div class="instrument-text"><span class="label" id="inst-snare">Werbel</span><span class="key">A</span></div>
+        </div>
+        <div class="drum-element drum" id="floor" data-key="KeyD">
+            <div class="instrument-text"><span class="label" id="inst-floor">Floor Tom</span><span class="key">D</span></div>
+        </div>
+        <div class="drum-element drum" id="kick" data-key="Space">
+            <div class="instrument-text"><span class="label" id="inst-kick">Centrala</span><span class="key">Space</span></div>
+        </div>
+
+        <!-- Pedały Nożne -->
+        <div class="pedal" id="pedal-hihat"></div>
+        <div class="pedal" id="pedal-kick"></div>
+    </div>
+
+    <script>
+        // Słownik wielojęzyczności (Wszystkie języki główne)
+        const translations = {
+            pl: { kit: "Zestaw:", vol: "Głośność:", reverb: "Reverb:", lang: "Język:", crash: "Crash", hihat: "Hi-Hat", ride: "Ride", tom1: "Tom 1", tom2: "Tom 2", snare: "Werbel", floor: "Floor Tom", kick: "Centrala" },
+            en: { kit: "Kit:", vol: "Volume:", reverb: "Reverb:", lang: "Language:", crash: "Crash", hihat: "Hi-Hat", ride: "Ride", tom1: "Tom 1", tom2: "Tom 2", snare: "Snare", floor: "Floor Tom", kick: "Bass Drum" },
+            es: { kit: "Batería:", vol: "Volumen:", reverb: "Reverb:", lang: "Idioma:", crash: "Platillo Crash", hihat: "Charles", ride: "Platillo Ride", tom1: "Tom 1", tom2: "Tom 2", snare: "Caja", floor: "Tom de Piso", kick: "Bombo" },
+            de: { kit: "Set:", vol: "Lautstärke:", reverb: "Hall:", lang: "Sprache:", crash: "Crash", hihat: "Hi-Hat", ride: "Ride", tom1: "Tom 1", tom2: "Tom 2", snare: "Snare", floor: "Stand-Tom", kick: "Bassdrum" },
+            fr: { kit: "Batterie:", vol: "Volume:", reverb: "Réverb:", lang: "Langue:", crash: "Cymbale Crash", hihat: "Charleston", ride: "Cymbale Ride", tom1: "Tom 1", tom2: "Tom 2", snare: "Caisse Claire", floor: "Tom Basse", kick: "Grosse Caisse" },
+            it: { kit: "Kit:", vol: "Volume:", reverb: "Riverbero:", lang: "Lingua:", crash: "Crash", hihat: "Charleston", ride: "Ride", tom1: "Tom 1", tom2: "Tom 2", snare: "Rullante", floor: "Timpano", kick: "Gran Cassa" },
+            pt: { kit: "Bateria:", vol: "Volume:", reverb: "Reverb:", lang: "Idioma:", crash: "Prato Crash", hihat: "Chimbau", ride: "Prato Ride", tom1: "Tom 1", tom2: "Tom 2", snare: "Caixa", floor: "Surdo", kick: "Bumbo" },
+            ru: { kit: "Установка:", vol: "Громкость:", reverb: "Реверб:", lang: "Язык:", crash: "Крэш", hihat: "Хай-хэт", ride: "Райд", tom1: "Том 1", tom2: "Том 2", snare: "Малый барабан", floor: "Флор-том", kick: "Бочка" },
+            zh: { kit: "鼓组:", vol: "音量:", reverb: "混响:", lang: "语言:", crash: "强音镲", hihat: "踩镲", ride: "叮叮镲", tom1: "高音嗵鼓", tom2: "中音嗵鼓", snare: "军鼓", floor: "落地嗵鼓", kick: "大鼓" },
+            ja: { kit: "ドラム:", vol: "音量:", reverb: "リバーブ:", lang: "言語:", crash: "クラッシュ", hihat: "ハイハット", ride: "ライド", tom1: "タム 1", tom2: "タム 2", snare: "スネア", floor: "フロアタム", kick: "バスドラム" }
+        };
+
+        // UI i Tłumaczenia
+        const langSelect = document.getElementById('lang-select');
+        function updateLanguage(lang) {
+            const t = translations[lang] || translations['en'];
+            document.getElementById('lbl-kit').innerText = t.kit;
+            document.getElementById('lbl-vol').innerText = t.vol;
+            document.getElementById('lbl-reverb').innerText = t.reverb;
+            document.getElementById('lbl-lang').innerText = t.lang;
+            
+            document.getElementById('inst-crash').innerText = t.crash;
+            document.getElementById('inst-hihat').innerText = t.hihat;
+            document.getElementById('inst-ride').innerText = t.ride;
+            document.getElementById('inst-tom1').innerText = t.tom1;
+            document.getElementById('inst-tom2').innerText = t.tom2;
+            document.getElementById('inst-snare').innerText = t.snare;
+            document.getElementById('inst-floor').innerText = t.floor;
+            document.getElementById('inst-kick').innerText = t.kick;
+        }
+        langSelect.addEventListener('change', (e) => updateLanguage(e.target.value));
+
+        // Inicjalizacja domyślnego języka na podstawie przeglądarki użytkownika
+        const userLang = navigator.language.slice(0, 2);
+        if (translations[userLang]) {
+            langSelect.value = userLang;
+            updateLanguage(userLang);
+        } else {
+            langSelect.value = 'en';
+            updateLanguage('en');
+        }
+
+        // --- SILNIK AUDIO (WEB AUDIO API) ---
+        let audioCtx = null;
+        let masterGain = null;
+        let reverbNode = null;
+
+        const volumeSlider = document.getElementById('volume-slider');
+        const reverbToggle = document.getElementById('reverb-toggle');
+        const kitSelect = document.getElementById('kit-select');
+
+        function initAudio() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.setValueAtTime(volumeSlider.value, audioCtx.currentTime);
+            masterGain.connect(audioCtx.destination);
+            setupReverb();
+        }
+
+        volumeSlider.addEventListener('input', (e) => {
+            if (masterGain) masterGain.gain.setValueAtTime(e.target.value, audioCtx.currentTime);
+        });
+
+        // Proceduralny algorytm generowania przestrzeni cyfrowej (reverb impulse response)
+        function setupReverb() {
+            if (!audioCtx) return;
+            const rate = audioCtx.sampleRate;
+            const len = rate * 1.5; // 1.5 sekundy zanikania
+            const impulse = audioCtx.createBuffer(2, len, rate);
+            for (let channel = 0; channel < 2; channel++) {
+                const channelData = impulse.getChannelData(channel);
+                for (let i = 0; i < len; i++) {
+                    channelData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+                }
+            }
+            reverbNode = audioCtx.createConvolver();
+            reverbNode.buffer = impulse;
+            reverbNode.connect(masterGain);
+        }
+
+        function getAudioTarget() {
+            if (!audioCtx) initAudio();
+            if (reverbToggle.checked && reverbNode) {
+                return reverbNode;
+            }
+            return masterGain;
+        }
+
+        // --- SYNTEZA BRZMIENIA AKUSTYCZNEGO, JAZZOWEGO I ELEKTRONICZNEGO ---
+        function playKick() {
+            const ctx = audioCtx;
+            const target = getAudioTarget();
+            const kit = kitSelect.value;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(target);
+
+            let startFreq = 150;
+            let endFreq = 0.01;
+            let duration = 0.3;
+            let volume = 1.2;
+
+            if (kit === 'electronic') {
+                startFreq = 180; duration = 0.5; volume = 1.4; // Klasyczny długi bas 808
+            } else if (kit === 'jazz') {
+                startFreq = 160; duration = 0.2; volume = 0.9; // Krótszy, lżejszy kick jazzowy
+            }
+
+            osc.frequency.setValueAtTime(startFreq, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + duration);
+
+            gain.gain.setValueAtTime(volume, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+
+            osc.start(ctx.currentTime);
+            osc.stop(ctx.currentTime + duration);
+        }
+
+        function playSnare() {
+            const ctx = audioCtx;
+            const target = getAudioTarget();
+            const kit = kitSelect.value;
+
+            // 1. Część uderzeniowa (Korpus bębna)
+            const osc = ctx.createOscillator();
+            const oscGain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.connect(oscGain);
+            oscGain.connect(target);
+
+            let snareFreq = 180;
+            let noiseDecay = 0.25;
+            if (kit === 'electronic') { snareFreq = 140; noiseDecay = 0.35; }
+            else if (kit === 'jazz') { snareFreq = 220; noiseDecay = 0.18; }
+
+            osc.frequency.setValueAtTime(snareFreq, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.1);
+            oscGain.gain.setValueAtTime(0.7, ctx.currentTime);
+            oscGain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+
+            // 2. Szum metaliczny (Sprężyny rezonujące)
+            const bufferSize = ctx.sampleRate * noiseDecay;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) { data[i] = Math.random() * 2 - 1; }
+
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const noiseFilter = ctx.createBiquadFilter();
+            noiseFilter.type = 'highpass';
+            noiseFilter.frequency.setValueAtTime(kit === 'electronic' ? 1000 : 1500, ctx.currentTime);
+
+            const noiseGain = ctx.createGain();
+            noiseGain.gain.setValueAtTime(kit === 'jazz' ? 0.4 : 0.6, ctx.currentTime);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + noiseDecay);
+
+            noise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(target);
+
+            osc.start(ctx.currentTime);
+            noise.start(ctx.currentTime);
+            osc.stop(ctx.currentTime + 0.1);
+            noise.stop(ctx.currentTime + noiseDecay);
+        }
+
+        function playTom(freq, duration) {
+            const ctx = audioCtx;
+            const target = getAudioTarget();
+            const kit = kitSelect.value;
+
+            // Modyfikacja strojenia w zależności od wybranego zestawu perkusyjnego
+            if (kit === 'jazz') { freq *= 1.25; duration *= 0.8; }
+            else if (kit === 'electronic') { freq *= 0.85; duration *= 1.4; }
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.connect(gain);
+            gain.connect(target);
+
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.5, ctx.currentTime + duration);
+
+            gain.gain.setValueAtTime(0.9, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+
+            osc.start(ctx.currentTime);
+            osc.stop(ctx.currentTime + duration);
+        }
+
+        // Metaliczna synteza oparta o układ 6 połączonych oscylatorów prostokątnych
+        function playCymbal(decay, isHihat = false, isRide = false) {
+            const ctx = audioCtx;
+            const target = getAudioTarget();
+            const kit = kitSelect.value;
+
+            // Bazowe harmoniczne symulujące surowy stop mosiądzu
+            const ratios = [312, 417, 526, 641, 783, 915];
+            const gainNode = ctx.createGain();
+            
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'highpass';
+            
+            if (isHihat) {
+                filter.frequency.setValueAtTime(kit === 'electronic' ? 8000 : 10000, ctx.currentTime);
+                decay = kit === 'electronic' ? 0.4 : 0.15;
+            } else if (isRide) {
+                filter.frequency.setValueAtTime(6000, ctx.currentTime);
+            } else {
+                filter.frequency.setValueAtTime(4500, ctx.currentTime);
+            }
+
+            ratios.forEach(freq => {
+                const osc = ctx.createOscillator();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(freq * (kit === 'jazz' ? 1.15 : 1.0), ctx.currentTime);
+                osc.connect(filter);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + decay);
+            });
+
+            // Dodatkowy czysty akcent dla talerza Ride (efekt uderzenia główką pałki)
+            if (isRide) {
+                const pingOsc = ctx.createOscillator();
+                const pingGain = ctx.createGain();
+                pingOsc.type = 'sine';
+                pingOsc.frequency.setValueAtTime(2800, ctx.currentTime);
+                pingGain.gain.setValueAtTime(0.3, ctx.currentTime);
+                pingGain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+                pingOsc.connect(pingGain);
+                pingGain.connect(target);
+                pingOsc.start(ctx.currentTime);
+                pingOsc.stop(ctx.currentTime + 0.2);
+            }
+
+            gainNode.gain.setValueAtTime(isHihat ? 0.3 : 0.5, ctx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + decay);
+
+            filter.connect(gainNode);
+            gainNode.connect(target);
+        }
+
+        // --- MAPOWANIE INSTRUMENTÓW I LOGIKA WYWOŁAŃ ---
+        const instruments = {
+            KeyQ: { play: () => playCymbal(1.5, false, false), id: 'crash', pedal: null, isCymbal: true },
+            KeyW: { play: () => playCymbal(0.15, true, false), id: 'hihat', pedal: 'pedal-hihat', isCymbal: true },
+            KeyP: { play: () => playCymbal(1.2, false, true), id: 'ride', pedal: null, isCymbal: true },
+            KeyE: { play: () => playTom(160, 0.4), id: 'tom1', pedal: null, isCymbal: false },
+            KeyR: { play: () => playTom(130, 0.45), id: 'tom2', pedal: null, isCymbal: false },
+            KeyA: { play: () => playSnare(), id: 'snare', pedal: null, isCymbal: false },
+            KeyD: { play: () => playTom(90, 0.6), id: 'floor', pedal: null, isCymbal: false },
+            Space: { play: () => playKick(), id: 'kick', pedal: 'pedal-kick', isCymbal: false }
+        };
+
+        function triggerInstrument(code) {
+            const inst = instruments[code];
+            if (!inst) return;
+
+            initAudio();
+            inst.play();
+
+            // Wizualny efekt naciśnięcia elementu perkusyjnego
+            const element = document.getElementById(inst.id);
+            if (element) {
+                element.classList.remove('active');
+                void element.offsetWidth; // Trigger reflow dla ponownej animacji
+                element.classList.add('active');
+                
+                if (inst.isCymbal) {
+                    element.classList.remove('wobble');
+                    void element.offsetWidth;
+                    element.classList.add('wobble');
+                }
+            }
+
+            // Animacja ugięcia mechanicznym pedałów nożnych
+            if (inst.pedal) {
+                const pedal = document.getElementById(inst.pedal);
+                if (pedal) {
+                    pedal.classList.add('pressed');
+                    setTimeout(() => pedal.classList.remove('pressed'), 80);
+                }
+            }
+        }
+
+        // Obsługa zdarzeń klawiatury fizycznej
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            if (instruments[e.code]) {
+                if (e.code === 'Space') e.preventDefault(); // Zapobieganie przewijaniu strony spacją
+                triggerInstrument(e.code);
+            }
+        });
+
+        // Obsługa kliknięć myszką / dotyku ekranu
+        document.querySelectorAll('.drum-element').forEach(el => {
+            const handler = (e) => {
+                e.preventDefault();
+                const code = el.getAttribute('data-key');
+                triggerInstrument(code);
+            };
+            el.addEventListener('mousedown', handler);
+            el.addEventListener('touchstart', handler, { passive: false });
+        });
+    </script>
+</body>
+</html>
